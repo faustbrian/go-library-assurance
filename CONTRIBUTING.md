@@ -105,6 +105,16 @@ or aliased/nonregular contents fail closed rather than deleting foreign files.
 Generic selection and execution consume the immutable Tools helper source named
 in the workflow; they are not copied into this repository.
 
+The lint floor is always mandatory too. Its CI job runs
+`.github/scripts/run-lint-floor.sh` against a Tools checkout pinned to the
+fleet's golib release (v2.9.1): the script reads the glippy floor policy and
+the glippy version from that checkout and fails on any finding the scenario
+module's `.glippy-baseline.json` does not cover. This harness keeps no golib
+contract, because golib's standalone staticcheck stage would flag the
+deprecated packages the scenarios import on purpose. Bump the pinned Tools SHA
+together with the fleet's golib version. Run it locally with
+`bash .github/scripts/run-lint-floor.sh <tools-checkout> scenarios/compatibility-consumer`.
+
 The scenario module is not released or imported by ordinary libraries.
 Library-local test/security/release obligations remain with their owners;
 Tools retains generic verification and historical catalog/security authority.

@@ -10,7 +10,7 @@ import (
 
 	internationalwire "github.com/faustbrian/go-international/v4/adapters/wire"
 	"github.com/faustbrian/go-international/v4/country"
-	internationallegacy "github.com/faustbrian/go-international/v4/internationalwire" //nolint:staticcheck // SA1019: deliberate; this scenario checks the deprecated package still matches its successor until removal.
+	internationallegacy "github.com/faustbrian/go-international/v4/internationalwire" //glippy:ignore-line deprecated-identifier-use -- deliberate: this scenario checks the deprecated package still matches its successor until removal
 	"github.com/faustbrian/go-international/v4/locale"
 	localized "github.com/faustbrian/go-localized/v5"
 	localizedwire "github.com/faustbrian/go-localized/v5/adapters/wire"
@@ -18,10 +18,10 @@ import (
 	"github.com/faustbrian/go-math/decimal"
 	measurement "github.com/faustbrian/go-measurement/v3"
 	measurementwire "github.com/faustbrian/go-measurement/v3/adapters/wire"
-	measurementlegacy "github.com/faustbrian/go-measurement/v3/measurementwire" //nolint:staticcheck // SA1019: deliberate; this scenario checks the deprecated package still matches its successor until removal.
+	measurementlegacy "github.com/faustbrian/go-measurement/v3/measurementwire" //glippy:ignore-line deprecated-identifier-use -- deliberate: this scenario checks the deprecated package still matches its successor until removal
 	openinghours "github.com/faustbrian/go-opening-hours/v4"
 	openingwire "github.com/faustbrian/go-opening-hours/v4/adapters/wire"
-	openinglegacy "github.com/faustbrian/go-opening-hours/v4/openinghourswire" //nolint:staticcheck // SA1019: deliberate; this scenario checks the deprecated package still matches its successor until removal.
+	openinglegacy "github.com/faustbrian/go-opening-hours/v4/openinghourswire" //glippy:ignore-line deprecated-identifier-use -- deliberate: this scenario checks the deprecated package still matches its successor until removal
 	wire "github.com/faustbrian/go-wire/v3"
 	"github.com/faustbrian/go-wire/v3/jsonwire"
 	"github.com/faustbrian/go-wire/v3/msgpackwire"

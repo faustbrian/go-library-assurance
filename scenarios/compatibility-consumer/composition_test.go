@@ -22,7 +22,7 @@ import (
 
 	apiquery "github.com/faustbrian/go-api-query/v4"
 	queryjsonapi "github.com/faustbrian/go-api-query/v4/adapters/jsonapi"
-	queryjsonapilegacy "github.com/faustbrian/go-api-query/v4/apiqueryjsonapi" //nolint:staticcheck // SA1019: deliberate; this scenario checks the deprecated package still matches its successor until removal.
+	queryjsonapilegacy "github.com/faustbrian/go-api-query/v4/apiqueryjsonapi" //glippy:ignore-line deprecated-identifier-use -- deliberate: this scenario checks the deprecated package still matches its successor until removal
 	calendar "github.com/faustbrian/go-calendar/v2"
 	capability "github.com/faustbrian/go-capability/v2"
 	configdecode "github.com/faustbrian/go-config/v2/decode"
@@ -48,8 +48,8 @@ import (
 	openinghours "github.com/faustbrian/go-opening-hours/v3"
 	openingcalendar "github.com/faustbrian/go-opening-hours/v3/adapters/calendar"
 	openingtemporal "github.com/faustbrian/go-opening-hours/v3/adapters/temporal"
-	openingcalendarlegacy "github.com/faustbrian/go-opening-hours/v3/openinghourscalendar" //nolint:staticcheck // SA1019: deliberate; this scenario checks the deprecated package still matches its successor until removal.
-	openingtemporallegacy "github.com/faustbrian/go-opening-hours/v3/openinghourstemporal" //nolint:staticcheck // SA1019: deliberate; this scenario checks the deprecated package still matches its successor until removal.
+	openingcalendarlegacy "github.com/faustbrian/go-opening-hours/v3/openinghourscalendar" //glippy:ignore-line deprecated-identifier-use -- deliberate: this scenario checks the deprecated package still matches its successor until removal
+	openingtemporallegacy "github.com/faustbrian/go-opening-hours/v3/openinghourstemporal" //glippy:ignore-line deprecated-identifier-use -- deliberate: this scenario checks the deprecated package still matches its successor until removal
 	openrpc "github.com/faustbrian/go-openrpc/v2"
 	"github.com/faustbrian/go-openrpc/v2/builder"
 	"github.com/faustbrian/go-openrpc/v2/validate"

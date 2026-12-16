@@ -106,6 +106,28 @@ jobs:
         if: always()
         run: bash .github/scripts/cleanup-source-bootstrap.sh
 
+  lint-floor:
+    name: Lint floor
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: faustbrian/go-library-tools
+          # Bump together with the fleet's golib version: this pins the floor.
+          ref: e259fd5e9285ad8d69b35c1bc4c29743d70f5512 # v2.9.1
+          path: .golib-floor
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: .go-version
+          cache: false
+      - name: Run the pinned Golib lint floor on the scenarios
+        run: bash .github/scripts/run-lint-floor.sh .golib-floor scenarios/compatibility-consumer
+
   secrets:
     name: Changed-content secrets
     runs-on: ubuntu-24.04
@@ -330,7 +352,7 @@ jobs:
   required:
     name: Required
     if: always()
-    needs: [dependency-review, quality, secrets, source-docs, scenarios, minimum-compiler, release-integrity]
+    needs: [dependency-review, quality, secrets, source-docs, lint-floor, scenarios, minimum-compiler, release-integrity]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -342,6 +364,7 @@ jobs:
           QUALITY_RESULT: ${{ needs.quality.result }}
           SECRETS_RESULT: ${{ needs.secrets.result }}
           SOURCE_DOCS_RESULT: ${{ needs.source-docs.result }}
+          LINT_FLOOR_RESULT: ${{ needs.lint-floor.result }}
           SCENARIOS_REQUIRED: ${{ needs.quality.outputs.required }}
           SCENARIOS_RESULT: ${{ needs.scenarios.result }}
           DEPENDENCY_REVIEW_RESULT: ${{ needs.dependency-review.result }}

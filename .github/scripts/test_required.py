@@ -12,6 +12,7 @@ class RequiredTests(unittest.TestCase):
     def check(self, updates, success):
         environment = dict(os.environ, EVENT_NAME="push", QUALITY_RESULT="success",
                            SECRETS_RESULT="success", SOURCE_DOCS_RESULT="success",
+                           LINT_FLOOR_RESULT="success",
                            SCENARIOS_REQUIRED="false",
                            SCENARIOS_RESULT="skipped", DEPENDENCY_REVIEW_RESULT="skipped",
                            MINIMUM_COMPILER_REQUIRED="false", MINIMUM_COMPILER_RESULT="skipped",
@@ -46,6 +47,12 @@ class RequiredTests(unittest.TestCase):
         for result in ("failure", "cancelled", "skipped", "", "unknown"):
             with self.subTest(result=result):
                 self.check({"SOURCE_DOCS_RESULT": result}, False)
+
+    def test_lint_floor_is_always_mandatory(self):
+        self.check({"LINT_FLOOR_RESULT": None}, False)
+        for result in ("failure", "cancelled", "skipped", "", "unknown"):
+            with self.subTest(result=result):
+                self.check({"LINT_FLOOR_RESULT": result}, False)
 
     def test_invalid_classification_cannot_hide_scenarios(self):
         for selected in ("", "unknown", "TRUE"):
