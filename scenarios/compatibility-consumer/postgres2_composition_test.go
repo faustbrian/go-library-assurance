@@ -10,7 +10,6 @@ import (
 
 	postgres "github.com/faustbrian/go-postgres/v2"
 	postgresservice "github.com/faustbrian/go-postgres/v2/adapters/service"
-	"github.com/faustbrian/go-service"
 )
 
 func TestPublicPostgresExplicitResolution(t *testing.T) {
@@ -58,8 +57,8 @@ func TestPublicPostgresBorrowedServiceLifecycle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var component service.Component = adapter.Component()
-	var readiness service.ReadinessCheck = adapter.Readiness()
+	component := adapter.Component()
+	readiness := adapter.Readiness()
 	if !errors.Is(readiness.Run(ctx), postgresservice.ErrUnavailable) || pool.pings != 0 {
 		t.Fatal("inactive borrowed pool was probed")
 	}

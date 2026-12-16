@@ -119,7 +119,11 @@ func TestHardenPublishedJSONAPICursorMediaErrorHTTP(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			defer response.Body.Close()
+			defer func() {
+				if err := response.Body.Close(); err != nil {
+					t.Errorf("close response body: %v", err)
+				}
+			}()
 			if response.StatusCode != test.status || !strings.HasPrefix(response.Header.Get("Content-Type"), jsonapi.MediaTypeJSONAPI) {
 				t.Fatalf("HTTP status/media = %d / %q", response.StatusCode, response.Header.Get("Content-Type"))
 			}

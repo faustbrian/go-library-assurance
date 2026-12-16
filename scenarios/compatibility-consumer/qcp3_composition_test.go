@@ -61,7 +61,7 @@ func TestPublicStaticAccessAndAdministrativeComposition(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			apiCalls = 0
-			request := httptest.NewRequest(http.MethodGet, "/v1/tenants/fixture-tenant/workers", nil)
+			request := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/v1/tenants/fixture-tenant/workers", nil)
 			if tc.secret != "" {
 				request.Header.Set(server.APIKeyIDHeader, "fixture-key")
 				request.Header.Set(server.APIKeySecretHeader, tc.secret)
@@ -76,7 +76,7 @@ func TestPublicStaticAccessAndAdministrativeComposition(t *testing.T) {
 			}
 		})
 	}
-	credentialRequest := httptest.NewRequest(http.MethodGet, "/", nil)
+	credentialRequest := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/", nil)
 	credentialRequest.Header.Set(server.APIKeyIDHeader, "fixture-key")
 	credentialRequest.Header.Set(server.APIKeySecretHeader, "fixture-only-not-a-real-secret")
 	credential, err := access.Extractor.Extract(credentialRequest)
