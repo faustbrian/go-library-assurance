@@ -22,7 +22,7 @@ import (
 
 	apiquery "github.com/faustbrian/go-api-query/v4"
 	queryjsonapi "github.com/faustbrian/go-api-query/v4/adapters/jsonapi"
-	queryjsonapilegacy "github.com/faustbrian/go-api-query/v4/apiqueryjsonapi"
+	queryjsonapilegacy "github.com/faustbrian/go-api-query/v4/apiqueryjsonapi" //glippy:ignore-line deprecated-identifier-use -- deliberate: this scenario checks the deprecated package still matches its successor until removal
 	calendar "github.com/faustbrian/go-calendar/v2"
 	capability "github.com/faustbrian/go-capability/v2"
 	configdecode "github.com/faustbrian/go-config/v2/decode"
@@ -48,8 +48,8 @@ import (
 	openinghours "github.com/faustbrian/go-opening-hours/v3"
 	openingcalendar "github.com/faustbrian/go-opening-hours/v3/adapters/calendar"
 	openingtemporal "github.com/faustbrian/go-opening-hours/v3/adapters/temporal"
-	openingcalendarlegacy "github.com/faustbrian/go-opening-hours/v3/openinghourscalendar"
-	openingtemporallegacy "github.com/faustbrian/go-opening-hours/v3/openinghourstemporal"
+	openingcalendarlegacy "github.com/faustbrian/go-opening-hours/v3/openinghourscalendar" //glippy:ignore-line deprecated-identifier-use -- deliberate: this scenario checks the deprecated package still matches its successor until removal
+	openingtemporallegacy "github.com/faustbrian/go-opening-hours/v3/openinghourstemporal" //glippy:ignore-line deprecated-identifier-use -- deliberate: this scenario checks the deprecated package still matches its successor until removal
 	openrpc "github.com/faustbrian/go-openrpc/v2"
 	"github.com/faustbrian/go-openrpc/v2/builder"
 	"github.com/faustbrian/go-openrpc/v2/validate"
@@ -400,7 +400,10 @@ func TestOpeningV3PublishedNominalComposition(t *testing.T) {
 	if err != nil || !roundTrip.Equal(interval) || roundTrip.Bounds() != temporal.ClosedOpen {
 		t.Fatalf("Temporal v2 half-open round trip = %v, %v", roundTrip, err)
 	}
-	if openingcalendar.ErrInvalidInput != openingcalendarlegacy.ErrInvalidInput || openingtemporal.ErrLossyMapping != openingtemporallegacy.ErrLossyMapping {
+	if !errors.Is(openingcalendar.ErrInvalidInput, openingcalendarlegacy.ErrInvalidInput) ||
+		!errors.Is(openingcalendarlegacy.ErrInvalidInput, openingcalendar.ErrInvalidInput) ||
+		!errors.Is(openingtemporal.ErrLossyMapping, openingtemporallegacy.ErrLossyMapping) ||
+		!errors.Is(openingtemporallegacy.ErrLossyMapping, openingtemporal.ErrLossyMapping) {
 		t.Fatal("retained facade changed sentinel identity")
 	}
 }
@@ -411,7 +414,7 @@ func TestTemporalV2PublishedNominalCompositionAndAdmission(t *testing.T) {
 	if err != nil || civil.Start() != date || civil.Bounds() != temporal.Closed || civil.Days() != 1 {
 		t.Fatalf("Calendar v2 closed singleton = %v, %v", civil, err)
 	}
-	var rule validation.Validator[dateperiod.Period] = temporalvalidation.DateNonEmpty()
+	rule := temporalvalidation.DateNonEmpty()
 	if report := rule.Validate(validation.Context{}, civil); !report.Empty() {
 		t.Fatalf("Validation v2 singleton report = %v", report)
 	}
