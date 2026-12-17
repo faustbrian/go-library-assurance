@@ -76,22 +76,9 @@ changelog is applicable to this non-releasable harness.
 
 ## Objective source enforcement
 
-This harness intentionally has no `.golib.yaml`. Its CI source-docs job checks
-tracked Go inputs through generic Git-root discovery. It checks out exact Tools
-source `0e8ff6fee42e88858069a6f6ae6f1080d95c5eae`, uses the authenticated
-setup-golib action's explicit `source_bootstrap: true` mode with Go 1.27.2,
-and runs `golib source-docs check --json`. No framework metadata or second
-installer is introduced. Existing scenario-selector/runner pins are unchanged.
+CI does not run a structural source-documentation checker. Review keeps
+source comments accurate; glippy, run by the lint job, enforces the code rules
+in `.glippy.toml`. Required needs the lint job to succeed even when
+composition scenarios are inapplicable.
 
-Required now demands a successful source-docs result even when composition
-scenarios are inapplicable. Missing, skipped, cancelled or failed documentation
-work cannot pass. The job always cleans its exact owned source-install workspace
-through prefix, directory and no-alias guards; unsafe foreign contents are
-refused, not recursively deleted.
-
-Local producer/refusal and aggregation/cleanup tests exercise these boundaries.
-Generating twice yields the actual producer header plus the unchanged import
-inventory; scenario assertions, direct/indirect requirements, Go minimum,
-selection and frozen authority remain unchanged. Local checks do not establish
-hosted source-bootstrap execution, platform composition results or remote CI.
-No runtime-library release or changelog is applicable to this harness.
+Local producer/refusal and aggregation tests exercise these boundaries.

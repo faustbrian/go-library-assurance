@@ -15,7 +15,7 @@ requirements/evidence, not an alternate execution workflow or proof of completio
 This self-contained workflow is identical in every repository's `AGENTS.md`.
 Repository additions MAY define concrete domain contracts and named risks, not
 another lifecycle, gate sequence, review count or evidence framework. This
-user-approved Golib workflow replaces conflicting inherited procedural defaults,
+user-approved workflow replaces conflicting inherited procedural defaults,
 not correctness, security or mandatory CI. Explicit user authority and higher-
 priority system/developer instructions remain controlling.
 

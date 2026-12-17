@@ -6,10 +6,8 @@ Tools owns ecosystem security policy and coordinated response; Assurance owns
 its selection, composition assertions and CI configuration. Never publish
 credentials or exploit-enabling details in issues or job artifacts.
 
-Use the shared [security policy](https://github.com/faustbrian/go-library-tools/blob/main/SECURITY.md)
-and [vulnerability-management process](https://github.com/faustbrian/go-library-tools/blob/main/docs/ecosystem/security/vulnerability-management.md)
-for severity, triage, embargo, advisory ranges and affected-module remediation.
-A harness check is not a release verdict for the selected libraries.
+Maintainers assess severity, coordinate a fix and publish a GitHub security
+advisory for confirmed vulnerabilities. A harness check is not a release verdict for the selected libraries.
 Dependency governance and compromise handling remain in the shared
 [supply-chain policy](https://github.com/faustbrian/go-library-tools/blob/main/docs/supply-chain.md)
 and [compromise playbook](https://github.com/faustbrian/go-library-tools/blob/main/docs/ecosystem/security/vulnerability-management.md#supply-chain-compromise-response).

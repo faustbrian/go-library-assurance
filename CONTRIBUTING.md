@@ -95,25 +95,19 @@ not rebuild compositions. Cheap selection/refusal checks and changed-content
 secret scanning still run. The scanner is the same standard Gitleaks v8.30.1
 used by Tools, fetched as an exact SHA256-pinned release binary rather than
 compiled for every change. Required refuses failed, cancelled or missing
-applicable work. Source documentation is always mandatory: its separate CI job
-uses the pinned setup-golib action's explicit source bootstrap at Tools
-`0e8ff6fee42e88858069a6f6ae6f1080d95c5eae`, then runs
-`golib source-docs check --json`. Git-root discovery needs no `.golib.yaml` in
-this test-only harness. The job always invokes guarded cleanup of its exact
-owned source installation, including after a check failure; unexpected paths
-or aliased/nonregular contents fail closed rather than deleting foreign files.
-Generic selection and execution consume the immutable Tools helper source named
-in the workflow; they are not copied into this repository.
+applicable work. Scenario selection and execution use this repository's
+`.github/scripts/select-compatibility-consumer.py` and
+`.github/scripts/run-compatibility-consumer.sh`; CI checks out no other
+repository.
 
-The lint floor is always mandatory too. Its CI job runs
-`.github/scripts/run-lint-floor.sh` against a Tools checkout pinned to the
-fleet's golib release (v2.9.1): the script reads the glippy floor policy and
-the glippy version from that checkout and fails on any finding the scenario
-module's `.glippy-baseline.json` does not cover. This harness keeps no golib
-contract, because golib's standalone staticcheck stage would flag the
-deprecated packages the scenarios import on purpose. Bump the pinned Tools SHA
-together with the fleet's golib version. Run it locally with
-`bash .github/scripts/run-lint-floor.sh <tools-checkout> scenarios/compatibility-consumer`.
+Lint is always mandatory. Its CI job runs `.github/scripts/run-lint.sh`, which
+runs glippy, pinned in `tools/go.mod`, with the repository's `.glippy.toml` and
+fails on any finding the scenario module's `.glippy-baseline.json` does not
+cover. Run it locally with
+`bash .github/scripts/run-lint.sh scenarios/compatibility-consumer`; suppress a
+reviewed finding inline with `//glippy:ignore <rule> <reason>`. The repository
+root has no Go module, so run other pinned tools from `tools/`, for example
+`(cd tools && GOWORK=off go tool gitleaks git --redact --no-banner ..)`.
 
 The scenario module is not released or imported by ordinary libraries.
 Library-local test/security/release obligations remain with their owners;
