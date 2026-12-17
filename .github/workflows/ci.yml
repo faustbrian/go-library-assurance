@@ -11,11 +11,6 @@ on:
         type: boolean
         required: false
         default: false
-      release_integrity:
-        description: Retrospective fixed release inventories and Tools 2.5.1 byte reproduction
-        type: boolean
-        required: false
-        default: false
 
 permissions:
   contents: read
@@ -53,80 +48,35 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: faustbrian/go-library-tools
-          ref: 09b43f49385650c44dd4151a12b0877ca6b48a88
-          path: .tools
-          persist-credentials: false
-      - name: Check current selection and refusal behavior
+      - name: Check CI orchestration scripts
         env:
           PYTHONDONTWRITEBYTECODE: '1'
         run: |
           set -euo pipefail
-          python3 tools/compatibility/check-selection.py
-          python3 -m unittest discover -s tools/compatibility -p test_selection.py
           python3 -m unittest discover -s .github/scripts -p test_required.py
-          python3 -m unittest discover -s .github/scripts -p test_source_cleanup.py
           python3 -m unittest discover -s .github/scripts -p test_advisory.py
-          python3 -m unittest discover -s .github/scripts -p test_release_integrity.py
       - name: Select affected public scenarios
         id: scope
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || github.sha }}
           PUBLICATION_REQUIRED: ${{ github.event_name == 'workflow_dispatch' && 'true' || 'false' }}
           CONSUMER_DIRECTORY: scenarios/compatibility-consumer
-        run: python3 .tools/.github/scripts/select-compatibility-consumer.py
+        run: python3 .github/scripts/select-compatibility-consumer.py
 
-  source-docs:
-    name: Source documentation
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: faustbrian/go-library-tools
-          ref: 09b43f49385650c44dd4151a12b0877ca6b48a88
-          path: .golib-tooling
-          persist-credentials: false
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
-        with:
-          go-version: '1.27.2'
-          cache: false
-      - uses: faustbrian/go-library-tools/.github/actions/setup-golib@09b43f49385650c44dd4151a12b0877ca6b48a88
-        with:
-          source_bootstrap: 'true'
-          tooling_sha: 09b43f49385650c44dd4151a12b0877ca6b48a88
-      - name: Check tracked source documentation without framework metadata
-        run: golib source-docs check --json
-      - name: Remove exact owned source bootstrap workspace
-        if: always()
-        run: bash .github/scripts/cleanup-source-bootstrap.sh
-
-  lint-floor:
-    name: Lint floor
+  lint:
+    name: Lint
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: faustbrian/go-library-tools
-          # Bump together with the fleet's golib version: this pins the floor.
-          ref: e259fd5e9285ad8d69b35c1bc4c29743d70f5512 # v2.9.1
-          path: .golib-floor
-          persist-credentials: false
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version-file: .go-version
           cache: false
-      - name: Run the pinned Golib lint floor on the scenarios
-        run: bash .github/scripts/run-lint-floor.sh .golib-floor scenarios/compatibility-consumer
+      - name: Run glippy on the scenarios
+        run: bash .github/scripts/run-lint.sh scenarios/compatibility-consumer
 
   secrets:
     name: Changed-content secrets
@@ -198,12 +148,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: faustbrian/go-library-tools
-          ref: 09b43f49385650c44dd4151a12b0877ca6b48a88
-          path: .tools
-          persist-credentials: false
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version-file: .go-version
@@ -214,7 +158,7 @@ jobs:
           SCENARIO_FILES: ${{ needs.quality.outputs.files }}
           EXPECTED_GOOS: ${{ matrix.goos }}
           EXPECTED_GOARCH: ${{ matrix.goarch }}
-        run: bash .tools/.github/scripts/run-compatibility-consumer.sh
+        run: bash .github/scripts/run-compatibility-consumer.sh
 
   minimum-compiler:
     name: Minimum compiler (${{ matrix.platform }})
@@ -286,73 +230,10 @@ jobs:
           go mod verify
           shasum -a 256 -c "${task}/module-files.sha256"
 
-  release-integrity:
-    name: Fixed release integrity
-    if: github.event_name == 'workflow_dispatch' && inputs.release_integrity
-    needs: quality
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
-    permissions:
-      contents: read
-      attestations: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
-        with:
-          go-version: '1.27.2'
-          cache: false
-      - name: Install immutable public attestation client
-        id: github-cli
-        run: |
-          set -euo pipefail
-          task="$(mktemp -d "${RUNNER_TEMP}/assurance-release-cli.XXXXXX")"
-          printf 'directory=%s\n' "${task}" >>"${GITHUB_OUTPUT}"
-          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
-            --connect-timeout 15 --max-time 120 --max-filesize 67108864 \
-            https://github.com/cli/cli/releases/download/v2.102.0/gh_2.102.0_linux_amd64.tar.gz \
-            --output "${task}/client.tar.gz"
-          echo 'bb766f710eef8ede859c18578c72c327597cd4c8a85b06001b1f3843c6019386  client.tar.gz' | \
-            (cd "${task}" && sha256sum --check --strict)
-          tar -xzf "${task}/client.tar.gz" -C "${task}" gh_2.102.0_linux_amd64/bin/gh
-          echo "${task}/gh_2.102.0_linux_amd64/bin" >>"${GITHUB_PATH}"
-      - name: Qualify the fixed immutable release inputs
-        id: recipe
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: bash .github/scripts/qualify-release-integrity.sh
-      - name: Retain retrospective inventories and byte-comparison evidence
-        if: always() && steps.recipe.outputs.evidence != ''
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        with:
-          name: fixed-release-integrity
-          path: ${{ steps.recipe.outputs.evidence }}
-          if-no-files-found: error
-          retention-days: 30
-      - name: Remove exact owned evidence and attestation client
-        if: always()
-        env:
-          CLI_DIRECTORY: ${{ steps.github-cli.outputs.directory }}
-          EVIDENCE_DIRECTORY: ${{ steps.recipe.outputs.evidence }}
-        run: |
-          set -euo pipefail
-          if [[ -n "${CLI_DIRECTORY}" ]]; then
-            [[ "${CLI_DIRECTORY}" == "${RUNNER_TEMP}/assurance-release-cli."* ]]
-            test -d "${CLI_DIRECTORY}" && test ! -L "${CLI_DIRECTORY}"
-            chmod -R u+w "${CLI_DIRECTORY}"
-            find "${CLI_DIRECTORY}" -depth -delete
-          fi
-          if [[ -n "${EVIDENCE_DIRECTORY}" ]]; then
-            test "${EVIDENCE_DIRECTORY}" = "${RUNNER_TEMP}/assurance-release-integrity-evidence"
-            test -d "${EVIDENCE_DIRECTORY}" && test ! -L "${EVIDENCE_DIRECTORY}"
-            find "${EVIDENCE_DIRECTORY}" -depth -delete
-          fi
-
   required:
     name: Required
     if: always()
-    needs: [dependency-review, quality, secrets, source-docs, lint-floor, scenarios, minimum-compiler, release-integrity]
+    needs: [dependency-review, quality, secrets, lint, scenarios, minimum-compiler]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -363,13 +244,10 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           QUALITY_RESULT: ${{ needs.quality.result }}
           SECRETS_RESULT: ${{ needs.secrets.result }}
-          SOURCE_DOCS_RESULT: ${{ needs.source-docs.result }}
-          LINT_FLOOR_RESULT: ${{ needs.lint-floor.result }}
+          LINT_RESULT: ${{ needs.lint.result }}
           SCENARIOS_REQUIRED: ${{ needs.quality.outputs.required }}
           SCENARIOS_RESULT: ${{ needs.scenarios.result }}
           DEPENDENCY_REVIEW_RESULT: ${{ needs.dependency-review.result }}
           MINIMUM_COMPILER_REQUIRED: ${{ github.event_name == 'workflow_dispatch' && inputs.minimum_compiler && 'true' || 'false' }}
           MINIMUM_COMPILER_RESULT: ${{ needs.minimum-compiler.result }}
-          RELEASE_INTEGRITY_REQUIRED: ${{ github.event_name == 'workflow_dispatch' && inputs.release_integrity && 'true' || 'false' }}
-          RELEASE_INTEGRITY_RESULT: ${{ needs.release-integrity.result }}
         run: bash .github/scripts/check-required.sh

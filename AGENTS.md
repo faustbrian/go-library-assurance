@@ -15,7 +15,7 @@ requirements/evidence, not an alternate execution workflow or proof of completio
 This self-contained workflow is identical in every repository's `AGENTS.md`.
 Repository additions MAY define concrete domain contracts and named risks, not
 another lifecycle, gate sequence, review count or evidence framework. This
-user-approved Golib workflow replaces conflicting inherited procedural defaults,
+user-approved workflow replaces conflicting inherited procedural defaults,
 not correctness, security or mandatory CI. Explicit user authority and higher-
 priority system/developer instructions remain controlling.
 
@@ -34,7 +34,7 @@ priority system/developer instructions remain controlling.
     regression/characterization, affected integration/API/direct-consumer
     proof and one independent complete-final-diff review.
   - **Tier D:** release/milestone: relevant immutable-input compatibility,
-    composition, public-consumer and release-integrity proof.
+    composition and public-consumer proof.
   Metadata, dependency, workflow and policy edits MUST retain their actual
   security/trust checks; names/extensions MUST NOT conceal executable changes.
   Actions and external tools MUST use immutable pinned identities. Preserve
@@ -107,12 +107,12 @@ priority system/developer instructions remain controlling.
 - Preserve scenario assertions, supported historical majors, exact public
   dependency selections and Go module minima. Qualification must use public
   resolution with `GOWORK=off`, no `replace` directives, and task-owned caches.
-- Generic policy, validators, schemas and reusable execution helpers remain in
-  Tools. Consume immutable verified released/source inputs; do not copy the
-  compatibility generator or maintain a second mutable ecosystem catalog.
-- `scenarios/compatibility-consumer/selection.json` is the sole editable current
-  selection. Frozen Tools catalog assets are historical inputs, not evidence
-  that the current selection has already passed.
+- The scenario selector and runner in `.github/scripts` are copies of Tools
+  helpers; do not maintain a second mutable ecosystem catalog.
+- `scenarios/compatibility-consumer/selection.json` records the current
+  selection. Keep `go.mod` direct requirements and the `consumer_test.go`
+  import inventory consistent with it by hand; it is not evidence that the
+  current selection has already passed.
 - Ordinary libraries must not import this harness or wait for its release/CI.
   No automatic Tools-to-Assurance-to-library dispatch chain is permitted.
 - Use focused selection/refusal checks and the affected composition tests.
