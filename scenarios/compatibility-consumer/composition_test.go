@@ -2,7 +2,7 @@
 // through finite in-memory fixtures and explicit collaborators. It does not own
 // library releases or replace library-local conformance, security, persistence,
 // and concurrent-use qualification. Dependency choices are maintained in
-// selection.json; consumer_test.go is a producer-owned import inventory.
+// selection.json; consumer_test.go is the matching import inventory.
 package compatibilityconsumer_test
 
 import (
